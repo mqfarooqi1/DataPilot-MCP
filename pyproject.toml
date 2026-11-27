@@ -1,0 +1,77 @@
+[project]
+name = "datapilot-mcp"
+version = "0.1.0"
+description = "MCP server for safe database exploration and multi-agent task memory"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+authors = [{ name = "Muhammad Q Farooqi" }]
+keywords = ["mcp", "model-context-protocol", "sql", "data-analysis", "agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Database",
+]
+dependencies = [
+    "mcp>=2.3.0",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    "sqlalchemy>=2.0",
+    "sqlglot>=25.0",
+    "structlog>=24.0",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+analysis = ["pandas>=2.2", "duckdb>=1.0", "pyarrow>=17.0"]
+viz = ["plotly>=5.24", "matplotlib>=3.9"]
+excel = ["openpyxl>=3.1"]
+all = [
+    "psycopg[binary]>=3.2",
+    "pandas>=2.2",
+    "duckdb>=1.0",
+    "pyarrow>=17.0",
+    "plotly>=5.24",
+    "matplotlib>=3.9",
+    "openpyxl>=3.1",
+]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.6", "mypy>=1.11"]
+
+[project.scripts]
+datapilot-mcp = "datapilot_mcp.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/datapilot_mcp"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RUF", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["error::DeprecationWarning:datapilot_mcp.*"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["datapilot_mcp"]
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+ignore_missing_imports = true

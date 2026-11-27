@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Runtime data: artifacts, workspaces, logs and the agent store are all
+# generated at run time and are specific to one deployment.
+data/
+*.sqlite3
+*.db
+
+# Local configuration may name real hosts and databases.
+.env
+datapilot.local.toml
