@@ -1,0 +1,45 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time, and never cancel one midway: a half-finished
+# deploy would leave the published site in an unknown state.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the links that point at files in this repo
+        run: |
+          set -euo pipefail
+          # A docs link that 404s is worse than no link, and these are easy to
+          # break by renaming a file. Check the local ones before publishing.
+          miss=0
+          for f in README.md ROADMAP.md docs/security.md docs/publishing.md; do
+            [ -f "$f" ] || { echo "::error::site links to missing $f"; miss=1; }
+          done
+          exit $miss
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

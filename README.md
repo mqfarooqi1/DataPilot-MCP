@@ -8,6 +8,9 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-2.3-7C3AED.svg)](https://modelcontextprotocol.io)
+[![PyPI](https://img.shields.io/pypi/v/datapilot-mcp.svg)](https://pypi.org/project/datapilot-mcp/)
+
+**[Website](https://mqfarooqi1.github.io/DataPilot-MCP/)** | **[PyPI](https://pypi.org/project/datapilot-mcp/)** | **[MCP Registry](https://registry.modelcontextprotocol.io/?search=datapilot)**
 
 DataPilot is an [MCP](https://modelcontextprotocol.io) server that lets Claude,
 Cursor or any MCP client explore SQLite and PostgreSQL databases. It discovers
