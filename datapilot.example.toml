@@ -1,0 +1,48 @@
+# DataPilot configuration. Every value shown is the default, so an empty file
+# behaves exactly like this one. Copy to datapilot.toml and edit.
+#
+# Precedence: defaults, then this file, then DATAPILOT_* environment
+# variables, then CLI flags.
+
+[server]
+name = "datapilot-mcp"
+transport = "stdio"        # stdio | sse | streamable-http
+log_level = "INFO"
+log_format = "console"     # console | json  (use json when shipping logs)
+
+[database]
+readonly = true            # see the note below before changing this
+max_rows = 10000           # hard cap on rows returned to the agent
+query_timeout_seconds = 30 # enforced by the database, not by a stopwatch
+pool_size = 5
+sample_rows = 10
+
+[tools]
+generate_table_tools = true
+max_generated_tables = 40  # beyond this, use execute_readonly_query
+include_tables = []        # globs; empty means "all that are not excluded"
+exclude_tables = []        # e.g. ["_migrations", "audit_*"]
+
+[security]
+allow_filesystem_export = true
+allowed_export_directory = "./data/artifacts"
+allow_remote_connections = false  # true is required for a non-local database
+max_export_rows = 1000000
+audit_log_enabled = true
+
+[agents]
+enabled = true
+storage_path = "./data/agents.sqlite3"
+workspace_root = "./data/workspaces"
+lease_seconds = 900
+
+[visualization]
+enabled = true
+output_format = "html"
+artifact_ttl_hours = 24
+
+# database.readonly = false is not a normal setting. The SQL validator, the
+# connection layer and the tool descriptions all assume read-only, so turning
+# it off leaves you with a server whose safety properties no longer hold. It
+# additionally requires DATAPILOT_I_UNDERSTAND_WRITE_RISK=yes in the
+# environment, so that it cannot happen by copying a config file.

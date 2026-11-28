@@ -1,0 +1,23 @@
+{
+  "_comment": [
+    "Drop this into your Claude Code MCP settings, or run:",
+    "  claude mcp add datapilot -- datapilot-mcp serve --database /abs/path/to.db",
+    "Use an absolute path: the server's working directory is not your shell's.",
+    "For PostgreSQL, omit --database and ask the agent to call connect_database,",
+    "passing password_env so the password never becomes a tool argument."
+  ],
+  "mcpServers": {
+    "datapilot": {
+      "command": "datapilot-mcp",
+      "args": ["serve", "--database", "/absolute/path/to/your.sqlite3"]
+    },
+    "datapilot-postgres": {
+      "command": "datapilot-mcp",
+      "args": ["serve"],
+      "env": {
+        "PGPASSWORD": "set-me-or-use-a-secret-manager",
+        "DATAPILOT_ALLOW_REMOTE_CONNECTIONS": "true"
+      }
+    }
+  }
+}

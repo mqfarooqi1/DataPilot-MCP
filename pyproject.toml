@@ -61,10 +61,14 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S", "E501"]
+# The demo database is seeded with `random` so that it is reproducible. It is
+# fixture data, not key material, and S311 is about cryptographic use.
+"examples/*" = ["S311"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["error::DeprecationWarning:datapilot_mcp.*"]
 
 [tool.mypy]
