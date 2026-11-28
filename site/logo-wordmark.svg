@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="DataPilot">
+  <title>DataPilot</title>
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b6ef3"/>
+      <stop offset="1" stop-color="#0a4fbf"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="url(#bg2)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round">
+    <ellipse cx="32" cy="20" rx="15" ry="5.6" fill="#ffffff" stroke="none"/>
+    <path d="M17 20v24c0 3.1 6.7 5.6 15 5.6s15-2.5 15-5.6V20"/>
+    <path d="M17 32c0 3.1 6.7 5.6 15 5.6s15-2.5 15-5.6"/>
+  </g>
+  <g transform="rotate(34 32 32)">
+    <path d="M32 20.5 36 32 32 43.5z" fill="#ffd33d"/>
+    <path d="M32 20.5 28 32 32 43.5z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0a4fbf" stroke="#ffffff" stroke-width="1.4"/>
+  </g>
+
+  <text x="78" y="41" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
+        font-size="27" font-weight="700" letter-spacing="-0.6" fill="currentColor">DataPilot</text>
+</svg>

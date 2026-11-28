@@ -1,6 +1,6 @@
 <!-- mcp-name: io.github.mqfarooqi1/datapilot-mcp -->
 
-# DataPilot-MCP
+# DataPilot-MCP <a href="https://mqfarooqi1.github.io/DataPilot-MCP/"><img src="https://raw.githubusercontent.com/mqfarooqi1/DataPilot-MCP/main/site/logo.svg" align="right" height="110" alt="DataPilot-MCP website" /></a>
 
 **Point an AI agent at a database without giving it the keys.**
 

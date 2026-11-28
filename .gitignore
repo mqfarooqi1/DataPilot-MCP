@@ -19,3 +19,4 @@ data/
 # Local configuration may name real hosts and databases.
 .env
 datapilot.local.toml
+.listing-checklist.md

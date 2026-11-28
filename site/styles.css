@@ -34,6 +34,9 @@
 
 * { box-sizing: border-box; }
 
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -172,4 +175,73 @@ footer a { color: var(--fg-muted); text-decoration: underline; }
   header { padding: 38px 0 32px; }
   h1 { font-size: 2rem; }
   .tagline { font-size: 1.1rem; }
+}
+
+/* ---- navigation ------------------------------------------------------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  color: var(--fg);
+  flex: none;
+}
+.nav-brand:hover { text-decoration: none; }
+.nav-brand img { width: 26px; height: 26px; display: block; }
+
+/* The link row scrolls sideways on a narrow screen rather than wrapping into
+   a second row and pushing the page content down. */
+.nav-links {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  white-space: nowrap;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+
+.nav-links a {
+  color: var(--fg-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+.nav-links a:hover { color: var(--fg); text-decoration: none; border-bottom-color: var(--accent); }
+
+/* Anchors must clear the sticky bar, or a heading lands underneath it. */
+section { scroll-margin-top: 72px; }
+
+/* ---- header lock-up --------------------------------------------------- */
+
+.hero { display: flex; align-items: flex-start; gap: 18px; }
+.hero-logo { width: 72px; height: 72px; flex: none; }
+
+@media (max-width: 600px) {
+  .nav-links { gap: 13px; }
+  .nav-links a { font-size: 0.86rem; }
+  .hero { gap: 13px; }
+  .hero-logo { width: 52px; height: 52px; }
 }
