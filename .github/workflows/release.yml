@@ -1,0 +1,114 @@
+name: Release
+
+# Publishing runs from a tag, not from a branch, so what reaches PyPI and the
+# MCP Registry is exactly what was tagged and tested.
+#
+# No secrets are involved. PyPI uses Trusted Publishing and the registry uses
+# GitHub OIDC, so there is no token to leak, rotate, or accidentally print.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify the tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: astral-sh/setup-uv@v5
+      - name: Versions must agree
+        id: check
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag || github.ref_name }}"
+          PY=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          SRV=$(python -c "import json;print(json.load(open('server.json'))['version'])")
+          PKG=$(python -c "import json;print(json.load(open('server.json'))['packages'][0]['version'])")
+          echo "tag=$TAG pyproject=$PY server.json=$SRV package=$PKG"
+          # A mismatch here would publish a version that nothing else agrees
+          # exists, which is far harder to unpick after the fact than before.
+          for V in "$PY" "$SRV" "$PKG"; do
+            [ "$TAG" = "v$V" ] || { echo "::error::version mismatch ($TAG vs v$V)"; exit 1; }
+          done
+          echo "version=$PY" >> "$GITHUB_OUTPUT"
+      - name: The suite must pass on the tag
+        run: |
+          uv sync --all-extras --dev
+          uv run pytest -q
+          uv run ruff check src tests examples
+
+  pypi:
+    name: publish to PyPI
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/datapilot-mcp
+    permissions:
+      id-token: write   # Trusted Publishing; no API token stored anywhere
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: astral-sh/setup-uv@v5
+      - name: Build
+        run: uv build
+      - name: Check the artifacts render on PyPI
+        run: |
+          uv tool install twine
+          uv tool run twine check dist/*
+      - name: The README must carry the registry ownership marker
+        run: |
+          # The MCP Registry reads this out of the published PyPI description.
+          # It is frozen per release, so a missing marker cannot be fixed
+          # without burning a version number.
+          grep -q "mcp-name: io.github.mqfarooqi1/datapilot-mcp" README.md \
+            || { echo "::error::ownership marker missing from README.md"; exit 1; }
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  registry:
+    name: publish to the MCP Registry
+    needs: [verify, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # GitHub OIDC login, so no interactive device flow
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Wait for PyPI to serve the new version
+        run: |
+          # The registry validates by fetching the package from PyPI, and a
+          # fresh upload takes a moment to appear. Failing here would need a
+          # whole new version, so it is worth waiting for.
+          for i in $(seq 1 30); do
+            if curl -fsS "https://pypi.org/pypi/datapilot-mcp/${{ needs.verify.outputs.version }}/json" > /dev/null; then
+              echo "visible on PyPI"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::version never appeared on PyPI"; exit 1
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+      - name: Validate the manifest
+        run: ./mcp-publisher validate server.json
+      - name: Log in with OIDC
+        run: ./mcp-publisher login github-oidc
+      - name: Publish
+        run: ./mcp-publisher publish

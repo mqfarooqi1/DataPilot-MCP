@@ -1,3 +1,5 @@
+<!-- mcp-name: io.github.mqfarooqi1/datapilot-mcp -->
+
 # DataPilot-MCP
 
 **Point an AI agent at a database without giving it the keys.**
@@ -58,6 +60,20 @@ ordinary string. Your database content is data. Always.
 
 ## Install and try it in 60 seconds
 
+No install at all, if you have [uv](https://docs.astral.sh/uv/):
+
+```bash
+uvx datapilot-mcp serve --database /path/to/your.sqlite3
+```
+
+Or install it properly:
+
+```bash
+pip install "datapilot-mcp[all]"
+```
+
+From source, to hack on it:
+
 ```bash
 git clone https://github.com/mqfarooqi1/DataPilot-MCP
 cd DataPilot-MCP
@@ -97,7 +113,7 @@ so and the CLI exits non-zero.
 ## Connect it to Claude Code
 
 ```bash
-claude mcp add datapilot -- datapilot-mcp serve --database /path/to/your.db
+claude mcp add datapilot -- uvx datapilot-mcp serve --database /absolute/path/to/your.db
 ```
 
 Or edit the config directly:
@@ -269,6 +285,23 @@ Two of these tests exist because testing found real bugs during development:
 
 ---
 
+## Publishing and provenance
+
+This repository is set up to publish to PyPI as `datapilot-mcp` and to the
+[official MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.mqfarooqi1/datapilot-mcp`. The `io.github.*` namespace is
+authenticated by this repository's own GitHub OIDC identity, so the listing is
+verified against the source rather than self-asserted.
+
+The first release has not been cut yet, so neither listing exists at the time
+of writing. `server.json` validates against the registry's published schema and
+the distribution passes `twine check`; what remains is the one-time Trusted
+Publisher setup and a version tag.
+
+Releases are tag-driven and fully automated, with **no stored credentials**:
+PyPI uses Trusted Publishing and the registry uses OIDC. The workflow refuses
+to publish if `pyproject.toml`, `server.json` and the tag disagree about the
+version. See [docs/publishing.md](docs/publishing.md).
 ## Contributing
 
 Issues and pull requests are welcome. Please run the suite and the linter

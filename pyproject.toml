@@ -6,14 +6,28 @@ readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
 authors = [{ name = "Muhammad Q Farooqi" }]
-keywords = ["mcp", "model-context-protocol", "sql", "data-analysis", "agents"]
-classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3.12",
-    "Topic :: Database",
+keywords = [
+    "mcp", "model-context-protocol", "llm", "ai-agent", "claude",
+    "sql", "sqlite", "postgresql", "database", "data-analysis",
+    "data-profiling", "read-only", "sqlglot",
 ]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Database",
+    "Topic :: Database :: Front-Ends",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
 dependencies = [
     "mcp>=2.3.0",
     "pydantic>=2.9",
@@ -39,6 +53,13 @@ all = [
     "openpyxl>=3.1",
 ]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.6", "mypy>=1.11"]
+
+[project.urls]
+Homepage = "https://github.com/mqfarooqi1/DataPilot-MCP"
+Repository = "https://github.com/mqfarooqi1/DataPilot-MCP"
+Issues = "https://github.com/mqfarooqi1/DataPilot-MCP/issues"
+Changelog = "https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/ROADMAP.md"
+Security = "https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/docs/security.md"
 
 [project.scripts]
 datapilot-mcp = "datapilot_mcp.cli:app"
