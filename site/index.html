@@ -240,10 +240,10 @@ WHERE expression, sorting and a row limit. Read-only.</code></pre>
       handoffs and shared memory are designed and scheduled, not written.
     </p>
     <p>
-      <strong>PostgreSQL is implemented but not integration-tested in CI.</strong>
-      The code path, read-only transaction mode and <code>statement_timeout</code>
-      are all there, and its tests skip without a live server. SQLite is tested
-      thoroughly.
+      <strong>PostgreSQL CI uses a disposable PostgreSQL&nbsp;17 instance.</strong>
+      It covers schema discovery, bound parameters, the test role's permissions,
+      read-only transactions, and query cancellation. Review the permissions
+      and configuration of your own database before deployment.
     </p>
     <p style="margin-bottom:0">
       <strong>Charts and exports are not built yet</strong>, and SQLite row counts

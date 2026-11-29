@@ -272,9 +272,10 @@ Two of these tests exist because testing found real bugs during development:
 
 ## Honest limitations
 
-- **PostgreSQL is implemented but not integration-tested in CI.** The code
-  path, read-only transaction mode and `statement_timeout` are all there, and
-  the Postgres tests skip without a live server. SQLite is tested thoroughly.
+- **PostgreSQL CI uses a disposable PostgreSQL 17 instance.** It checks schema
+  discovery, bound parameters, read-only transactions, the test role's table
+  grants, and query cancellation. Review your own role grants, extensions, and
+  database configuration before deployment.
 - **The read-only probe checks one write operation.** A refused test write can
   result from an existing probe table or missing permission for that operation.
   Check the role's effective privileges separately.
