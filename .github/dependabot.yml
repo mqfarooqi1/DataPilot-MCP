@@ -1,0 +1,12 @@
+# Keeps the GitHub Actions in .github/workflows up to date. Once a month
+# Dependabot checks for new releases and, if there are any, opens a single pull
+# request for them; CI runs on it like any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]

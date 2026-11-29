@@ -25,10 +25,10 @@ jobs:
     outputs:
       version: ${{ steps.check.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10.4.0
       - name: Versions must agree
         id: check
         run: |
@@ -60,10 +60,10 @@ jobs:
     permissions:
       id-token: write   # Trusted Publishing; no API token stored anywhere
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10.4.0
       - name: Build
         run: uv build
       - name: Check the artifacts render on PyPI
@@ -87,7 +87,7 @@ jobs:
       id-token: write   # GitHub OIDC login, so no interactive device flow
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
       - name: Wait for PyPI to serve the new version
