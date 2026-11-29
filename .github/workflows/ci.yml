@@ -52,6 +52,39 @@ jobs:
         run: uv run mypy src
         continue-on-error: true
 
+  postgres:
+    name: PostgreSQL integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: datapilot_ci
+          POSTGRES_PASSWORD: datapilot-ci-owner
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: Create a fixture with a dedicated reader
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i "$POSTGRES_CONTAINER" psql -U postgres -d datapilot_ci \
+            -v ON_ERROR_STOP=1 < tests/integration/postgres_fixture.sql
+      - name: Test PostgreSQL integration
+        env:
+          DATAPILOT_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+          DATAPILOT_TEST_POSTGRES_PASSWORD: datapilot-ci-reader
+        run: uv run --python 3.13 --extra postgres --extra dev pytest -q tests/integration/test_postgres.py
+
   security:
     name: security suite
     runs-on: ubuntu-latest
