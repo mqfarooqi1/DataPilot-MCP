@@ -30,10 +30,9 @@ log = get_logger(__name__)
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 
 INSTRUCTIONS = """\
-DataPilot connects to SQLite and PostgreSQL databases and lets you explore them
-safely. Every connection is opened read-only and every query is parsed and
-checked before it runs, so you cannot modify data through this server even by
-accident.
+DataPilot lets you explore SQLite and PostgreSQL databases. It checks queries
+before execution and uses read-only SQLite connections. On PostgreSQL, it sets
+a read-only transaction default. Use a database role without write privileges.
 
 A good first move on an unfamiliar database is get_database_overview, then
 describe_relationships, then describe_table on whatever looks central. Prefer
@@ -176,13 +175,13 @@ def _register_core_tools(server: DataPilotServer) -> set[str]:
 
     @mcp.tool(
         description=(
-            "Open a read-only connection to a database and discover its schema.\n\n"
+            "Connect to a database for read-only exploration and discover its schema.\n\n"
             "Use this first. For SQLite pass backend='sqlite' and database=<path to "
             "the .db file>. For PostgreSQL pass backend='postgresql' with host, port, "
             "database and username, and put the password in an environment variable "
             "named by password_env (the password itself is never accepted as an "
             "argument, so it cannot end up in a transcript).\n\n"
-            "Returns the server version, whether read-only was actually enforced, "
+            "Returns the server version, whether a test write was refused, "
             "and a summary of the discovered schema. Also generates query_/sample_/"
             "profile_ tools for the tables it finds."
         ),

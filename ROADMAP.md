@@ -7,7 +7,7 @@ listed as done unless its tests run in CI.
 
 **Phase 1 — database intelligence**
 
-- SQLite and PostgreSQL connections, read-only by construction
+- Read-only SQLite connections and a read-only transaction default for PostgreSQL
 - Schema discovery: tables, views, columns, types, keys, indexes, constraints,
   relationships, row-count estimates
 - SQL validation on a parsed syntax tree, with a self-describing policy

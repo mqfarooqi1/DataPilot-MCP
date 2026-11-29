@@ -17,10 +17,9 @@ Cursor or any MCP client explore SQLite and PostgreSQL databases. It discovers
 your schema, generates tools shaped around your actual tables, profiles your
 data, and runs SQL that it has parsed and checked first.
 
-The point is the part you do not have to think about: **it cannot write to your
-database.** Not because it promises not to, but because the connection is
-opened read-only, the SQL is parsed into a syntax tree and inspected before it
-runs, and both of those were tested against the attacks rather than assumed.
+DataPilot uses connection safeguards and SQL validation to reduce the risk of
+writes. On PostgreSQL, use a dedicated role without write privileges alongside
+the session's read-only transaction default.
 
 ```
 You:    What's in this database?
@@ -40,12 +39,13 @@ Most of them hand your connection straight to the model and hope the prompt
 holds. DataPilot assumes the opposite: that a model will eventually be talked
 into trying something, by a confused user or by text sitting in your own data.
 
-**Three independent layers, in order of how much they are trusted:**
+**DataPilot checks the connection, validates SQL and limits query execution.**
 
-1. **The connection is read-only.** SQLite is opened with `mode=ro`, so the
-   file handle itself refuses writes. PostgreSQL gets
-   `default_transaction_read_only`. This is the layer that holds if the others
-   have a bug.
+1. **The connection defaults to read-only.** SQLite is opened with `mode=ro`;
+   its authorizer also denies attaching other databases. PostgreSQL gets
+   `default_transaction_read_only`, a session default that can be overridden.
+   Use a dedicated PostgreSQL role with only the privileges needed for reads,
+   including restricted access to functions with side effects.
 2. **The SQL is parsed, not pattern-matched.** [sqlglot](https://github.com/tobymao/sqlglot)
    builds a syntax tree and the tree is inspected. `SELECT/**/1; DROP TABLE t`
    and `SELECT 'drop table t'` are told apart correctly, which a regular
@@ -91,7 +91,7 @@ datapilot-mcp database inspect data/demo.sqlite3
 datapilot-mcp tools --database data/demo.sqlite3
 ```
 
-Confirm for yourself that it is read-only:
+Check whether the connection refuses a test write:
 
 ```bash
 datapilot-mcp database test data/demo.sqlite3
@@ -275,6 +275,9 @@ Two of these tests exist because testing found real bugs during development:
 - **PostgreSQL is implemented but not integration-tested in CI.** The code
   path, read-only transaction mode and `statement_timeout` are all there, and
   the Postgres tests skip without a live server. SQLite is tested thoroughly.
+- **The read-only probe checks one write operation.** A refused test write can
+  result from an existing probe table or missing permission for that operation.
+  Check the role's effective privileges separately.
 - **The multi-agent module is not built yet.** Phase 1 (database intelligence)
   is complete; workspaces, task handoffs and shared memory are designed and
   scheduled, not written. See [ROADMAP.md](ROADMAP.md).

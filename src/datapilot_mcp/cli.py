@@ -139,7 +139,7 @@ def database_test(
     database: Annotated[Path, typer.Argument(help="SQLite file to open.")],
     config: ConfigOpt = None,
 ) -> None:
-    """Open a database read-only and confirm writes are actually refused."""
+    """Check the connection and report whether one test write was refused."""
     settings = _settings(config)
     configure_logging("WARNING", settings.server.log_format)
     from .database.connections import ConnectionSpec, create_engine_for, verify_connection
