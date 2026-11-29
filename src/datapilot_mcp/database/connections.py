@@ -1,9 +1,8 @@
 """Opening databases read-only.
 
-This is the layer that actually holds. SQL validation can have a gap and the
-query engine's limits are about resource use, but a connection opened against
-a read-only file handle or a read-only transaction cannot write whatever
-reaches it. Everything else in this package is defence in depth behind it.
+SQLite uses a read-only file handle and an authorizer. PostgreSQL uses a
+read-only transaction default. Use it alongside a database role without write
+privileges. SQL validation and query limits provide additional protection.
 
 Credentials arrive from the environment and are handed straight to the driver.
 They are never stored on a connection object, never returned by a tool and
@@ -199,10 +198,9 @@ def _postgres_engine(spec: ConnectionSpec, pool_size: int, max_overflow: int) ->
     """Open PostgreSQL, read-only where asked.
 
     Read-only is set as a server-side session default
-    (``default_transaction_read_only``) so that every transaction on the
-    connection starts read-only, including ones this code does not open
-    itself. The right production answer is additionally a role with no write
-    grants; this setting is what the client can guarantee on its own.
+    (``default_transaction_read_only``) so that transactions start read-only
+    by default. The default can be overridden, so use a database role without
+    write privileges in production.
     """
     password = _resolve_password(spec)
     options: list[str] = []
@@ -277,12 +275,11 @@ def create_engine_for(
 
 
 def verify_connection(engine: Engine, spec: ConnectionSpec) -> dict[str, Any]:
-    """Connect once and confirm the database is reachable and read-only.
+    """Check whether the database is reachable and the write probe is refused.
 
-    The read-only claim is tested rather than assumed: the probe attempts a
-    write against a name that does not exist and expects to be refused. A
-    database that accepts it is reported as writable even if configured
-    otherwise, because the configuration was wrong.
+    The probe attempts a write and reports whether it was refused. Refusal does
+    not prove read-only enforcement: the probe table may already exist, or the
+    role may lack permission to create it while retaining other write access.
     """
     info: dict[str, Any] = dict(spec.safe_repr())
     try:
