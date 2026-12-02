@@ -75,6 +75,11 @@ Or install it properly:
 pip install "datapilot-mcp[all]"
 ```
 
+It is also listed on MCPRush, with its security grade and install steps for
+other clients:
+
+[![DataPilot MCP server](https://mcprush.com/badge/datapilot-mcp/card.svg)](https://mcprush.com/to/datapilot-mcp?ref=badge)
+
 From source, to hack on it:
 
 ```bash
