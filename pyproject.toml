@@ -1,7 +1,7 @@
 [project]
 name = "datapilot-mcp"
-version = "0.1.0"
-description = "MCP server for safe database exploration and multi-agent task memory"
+version = "0.2.0"
+description = "MCP server for read-only SQL exploration, schema discovery, and data profiling"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
@@ -55,10 +55,10 @@ all = [
 dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.6", "mypy>=1.11"]
 
 [project.urls]
-Homepage = "https://github.com/mqfarooqi1/DataPilot-MCP"
+Homepage = "https://mqfarooqi1.github.io/DataPilot-MCP/"
 Repository = "https://github.com/mqfarooqi1/DataPilot-MCP"
 Issues = "https://github.com/mqfarooqi1/DataPilot-MCP/issues"
-Changelog = "https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/ROADMAP.md"
+Changelog = "https://github.com/mqfarooqi1/DataPilot-MCP/releases"
 Security = "https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/docs/security.md"
 
 [project.scripts]

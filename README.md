@@ -2,15 +2,15 @@
 
 # DataPilot-MCP <a href="https://mqfarooqi1.github.io/DataPilot-MCP/"><img src="https://raw.githubusercontent.com/mqfarooqi1/DataPilot-MCP/main/site/logo.svg" align="right" height="110" alt="DataPilot-MCP website" /></a>
 
-**Point an AI agent at a database without giving it the keys.**
+**Explore SQLite and PostgreSQL with read-only SQL, schema discovery, and data profiling.**
 
 [![CI](https://github.com/mqfarooqi1/DataPilot-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/mqfarooqi1/DataPilot-MCP/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-2.3-7C3AED.svg)](https://modelcontextprotocol.io)
 [![PyPI](https://img.shields.io/pypi/v/datapilot-mcp.svg)](https://pypi.org/project/datapilot-mcp/)
 
-**[Website](https://mqfarooqi1.github.io/DataPilot-MCP/)** | **[PyPI](https://pypi.org/project/datapilot-mcp/)** | **[MCP Registry](https://registry.modelcontextprotocol.io/?search=datapilot)**
+**[Website](https://mqfarooqi1.github.io/DataPilot-MCP/)** | **[Glama demo](https://glama.ai/mcp/servers/mqfarooqi1/DataPilot-MCP)** | **[PyPI](https://pypi.org/project/datapilot-mcp/)** | **[MCP Registry](https://registry.modelcontextprotocol.io/?search=datapilot)**
 
 DataPilot is an [MCP](https://modelcontextprotocol.io) server that lets Claude,
 Cursor or any MCP client explore SQLite and PostgreSQL databases. It discovers
@@ -61,18 +61,18 @@ ordinary string. Your database content is data. Always.
 
 ---
 
-## Install and try it in 60 seconds
+## Install and try it
 
-No install at all, if you have [uv](https://docs.astral.sh/uv/):
+With [uv](https://docs.astral.sh/uv/), start the server over stdio:
 
 ```bash
-uvx datapilot-mcp serve --database /path/to/your.sqlite3
+uvx datapilot-mcp serve --database /absolute/path/to/your.sqlite3
 ```
 
-Or install it properly:
+To install the command into your Python environment:
 
 ```bash
-pip install "datapilot-mcp[all]"
+python -m pip install datapilot-mcp
 ```
 
 It is also listed on MCPRush, with its security grade and install steps for
@@ -118,45 +118,45 @@ so and the CLI exits non-zero.
 
 ---
 
-## Connect it to Claude Code
+## Connect an MCP client
 
 ```bash
 claude mcp add datapilot -- uvx datapilot-mcp serve --database /absolute/path/to/your.db
 ```
 
-Or edit the config directly:
+For a client that uses `mcpServers` JSON, such as Claude Desktop or Cursor:
 
 ```json
 {
   "mcpServers": {
     "datapilot": {
-      "command": "datapilot-mcp",
-      "args": ["serve", "--database", "/absolute/path/to/your.db"]
+      "command": "uvx",
+      "args": ["datapilot-mcp", "serve", "--database", "/absolute/path/to/your.db"]
     }
   }
 }
 ```
 
-**Cursor** uses the same shape in `.cursor/mcp.json`. **PostgreSQL** works the
-same way, with the password in an environment variable so it never reaches a
-transcript:
+Use an absolute file path on the machine running the MCP server. In Windows
+JSON paths, use forward slashes or escape the backslashes.
 
-```json
-{
-  "mcpServers": {
-    "datapilot": {
-      "command": "datapilot-mcp",
-      "args": ["serve"],
-      "env": { "PGPASSWORD": "..." }
-    }
-  }
-}
-```
+Try: “Use the DataPilot overview to summarize the schema, find declared join
+keys, and profile two columns that might affect an analysis. Use aggregates
+for totals and explain any truncated results.”
 
-Then ask the agent to `connect_database` with
-`backend="postgresql"`, `host`, `database`, `username` and
-`password_env="PGPASSWORD"`. The password is never a tool argument, so it
-cannot be logged or echoed back.
+The [Glama demo](https://glama.ai/mcp/servers/mqfarooqi1/DataPilot-MCP) is for
+exploring synthetic sales data. Run a local instance to work with your own
+databases.
+
+### PostgreSQL
+
+Install the driver with `python -m pip install "datapilot-mcp[postgres]"`, or
+start the server with `uvx --from "datapilot-mcp[postgres]" datapilot-mcp serve`.
+Use a dedicated database role with read permissions. Provide its password to
+the server process through your local environment or a secret manager, then
+call `connect_database` with `backend="postgresql"`, the host, database, role
+name, and the environment variable *name* as `password_env`. Non-local
+connections require the operator to enable `DATAPILOT_ALLOW_REMOTE_CONNECTIONS`.
 
 ---
 
@@ -169,24 +169,24 @@ cannot be logged or echoed back.
 | `get_database_overview` | Scale and shape. Start here. |
 | `describe_relationships` | Which tables join to which, from real foreign keys |
 | `list_tables` / `describe_table` | Find and understand a table |
-| `get_table_sample` | See what the data looks like |
+| `get_table_sample` | Preview a bounded sample from any discovered table or view |
 | `execute_readonly_query` | Run SQL, with parameters |
 | `profile_table` | Statistics and data-quality findings |
 | `explain_sql_policy` | Why a query was refused, and how to fix it |
 | `connect_database` / `list_connections` / `disconnect_database` | Manage connections |
 | `refresh_schema` | Re-discover after a migration |
 
-Generated per table: `query_<table>`, `sample_<table>`, `profile_<table>`.
-Their descriptions carry the real column list and row count, so the agent
-knows the shape of a table before it calls anything:
+Generated tools target one table on one connection. `query_<table>` filters,
+selects, or sorts rows from that table. `sample_<table>` previews a few rows
+in an unspecified order. `profile_<table>` returns statistics and quality
+findings. Use the generic tools for a table without generated tools and
+`execute_readonly_query` for joins, bound parameters or aggregations.
 
-> *Query the employees table. Columns: employee_id, full_name, department_id,
-> manager_id, salary, hired_on, country, termination_note. About 120 rows.
-> Supports column selection, a WHERE expression, sorting and a row limit.*
-
-Generation is capped (40 tables by default) so a warehouse with 2,000 tables
-does not bury the client's tool list. Everything else stays reachable through
-`execute_readonly_query`.
+Generation covers up to 40 tables or views per connection by default. To
+keep the tool list stable with a large warehouse, set
+`DATAPILOT_GENERATE_TABLE_TOOLS=false`. All 12 core tools remain available.
+Results include an `ok` field. On a policy refusal, read the returned
+`error` message and `reason` code before changing the query.
 
 **Three prompts** ship too: `explore_database`, `data_quality_assessment` and
 `analyse_dataset`. Each tells the agent to verify findings with its own query
@@ -243,11 +243,7 @@ allowed_export_directory = "./data/artifacts"
 
 ---
 
-## Verified, not asserted
-
-```
-114 passed in 10.69s
-```
+## Tests
 
 The suite is organised around the claims this README makes:
 
@@ -286,7 +282,7 @@ Two of these tests exist because testing found real bugs during development:
   Check the role's effective privileges separately.
 - **The multi-agent module is not built yet.** Phase 1 (database intelligence)
   is complete; workspaces, task handoffs and shared memory are designed and
-  scheduled, not written. See [ROADMAP.md](ROADMAP.md).
+  scheduled, not written. See the [roadmap](https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/ROADMAP.md).
 - **Charts and exports are not built yet** either, for the same reason.
 - **Row counts on SQLite are exact and cost a scan**, because SQLite keeps no
   statistics. Estimation is capped at 200 tables per discovery. PostgreSQL uses
@@ -305,15 +301,11 @@ This repository is set up to publish to PyPI as `datapilot-mcp` and to the
 authenticated by this repository's own GitHub OIDC identity, so the listing is
 verified against the source rather than self-asserted.
 
-The first release has not been cut yet, so neither listing exists at the time
-of writing. `server.json` validates against the registry's published schema and
-the distribution passes `twine check`; what remains is the one-time Trusted
-Publisher setup and a version tag.
-
-Releases are tag-driven and fully automated, with **no stored credentials**:
-PyPI uses Trusted Publishing and the registry uses OIDC. The workflow refuses
+Releases are tag-driven. PyPI uses Trusted Publishing and the registry uses
+OIDC. The workflow refuses
 to publish if `pyproject.toml`, `server.json` and the tag disagree about the
-version. See [docs/publishing.md](docs/publishing.md).
+version. See [release notes](https://github.com/mqfarooqi1/DataPilot-MCP/releases)
+and [publishing setup](https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/docs/publishing.md).
 ## Contributing
 
 Issues and pull requests are welcome. Please run the suite and the linter
@@ -330,4 +322,4 @@ please open an issue describing the query you used.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See the [licence](https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/LICENSE).

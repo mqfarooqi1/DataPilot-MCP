@@ -52,6 +52,40 @@ async def test_core_tools_answer(server) -> None:
     assert {r["table"] for r in listing["tables"]} == {"orders", "order_lines"}
 
 
+async def test_discovery_describes_every_argument_and_side_effect(server) -> None:
+    tools = {tool.name: tool for tool in await server.mcp.list_tools()}
+    assert {"connect_database", "get_table_sample", "query_employees"} <= tools.keys()
+    for tool in tools.values():
+        assert tool.title, tool.name
+        assert tool.annotations is not None, tool.name
+        for key, schema in tool.input_schema.get("properties", {}).items():
+            assert schema.get("description"), (tool.name, key)
+    assert tools["get_table_sample"].annotations.read_only_hint is True
+    assert tools["connect_database"].annotations.read_only_hint is False
+    assert tools["connect_database"].annotations.open_world_hint is True
+    assert "demo" in tools["query_employees"].description
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [
+        ("get_table_sample", {"table": "employees", "limit": 5}),
+        ("sample_employees", {"limit": 5}),
+    ],
+)
+async def test_samples_respect_the_configured_row_cap(server, tool, arguments) -> None:
+    old_cap = server.settings.database.max_rows
+    server.settings.database.max_rows = 2
+    try:
+        result = payload(await server.mcp.call_tool(tool, arguments))
+    finally:
+        server.settings.database.max_rows = old_cap
+
+    assert result["ok"] is True
+    assert result["row_count"] == 2
+    assert result["truncated"] is True
+
+
 async def test_generated_query_tool_filters_and_sorts(server) -> None:
     result = payload(
         await server.mcp.call_tool(

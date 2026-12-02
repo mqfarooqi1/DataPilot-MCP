@@ -21,7 +21,7 @@ from .logging_config import configure_logging
 
 app = typer.Typer(
     name="datapilot-mcp",
-    help="Safe database exploration and multi-agent memory over MCP.",
+    help="Read-only SQL exploration and profiling for SQLite and PostgreSQL over MCP.",
     no_args_is_help=True,
     add_completion=False,
 )

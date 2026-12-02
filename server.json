@@ -3,8 +3,8 @@
   "name": "io.github.mqfarooqi1/datapilot-mcp",
   "title": "DataPilot",
   "description": "Read-only SQL exploration, schema discovery and data profiling for SQLite and PostgreSQL",
-  "version": "0.1.0",
-  "websiteUrl": "https://github.com/mqfarooqi1/DataPilot-MCP",
+  "version": "0.2.0",
+  "websiteUrl": "https://mqfarooqi1.github.io/DataPilot-MCP/",
   "repository": {
     "url": "https://github.com/mqfarooqi1/DataPilot-MCP",
     "source": "github"
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "datapilot-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
