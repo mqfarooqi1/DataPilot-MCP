@@ -77,6 +77,24 @@
     Use an absolute database path. DataPilot discovers the schema and exposes
     tools for finding tables, reading samples, checking join keys, and profiling columns.
   </p>
+  <h3 id="codex">Use DataPilot in Codex</h3>
+  <p>From a DataPilot checkout, create a new synthetic demo database. The generator replaces the file at the path you give it.</p>
+  <pre><code>python examples/sample_database.py data/codex-demo.sqlite3</code></pre>
+  <p>With <code>uvx</code> installed, replace the example path with the absolute path to that database and register the server.</p>
+  <pre><code>codex mcp add datapilot -- uvx "datapilot-mcp@0.2.0" serve --database "/absolute/path/to/DataPilot-MCP/data/codex-demo.sqlite3"
+codex mcp get datapilot</code></pre>
+  <details>
+    <summary>Configure a trusted Codex project</summary>
+    <p>Add this to the project’s <code>.codex/config.toml</code> in place of the CLI registration.</p>
+    <pre><code>[mcp_servers.datapilot]
+command = "uvx"
+args = ["datapilot-mcp@0.2.0", "serve", "--database", "/absolute/path/to/DataPilot-MCP/data/codex-demo.sqlite3"]
+startup_timeout_sec = 60
+enabled_tools = ["get_database_overview", "list_tables", "describe_table", "describe_relationships", "get_table_sample", "execute_readonly_query", "profile_table"]</code></pre>
+    <p>Database rows returned by these read-only tools can become part of your Codex conversation.</p>
+  </details>
+  <p>Start a new Codex session and ask DataPilot to count orders by department and show the SQL.</p>
+  <p><a href="https://github.com/mqfarooqi1/DataPilot-MCP#codex">Read the Codex setup guide</a>.</p>
   <p>
     <a href="https://glama.ai/mcp/servers/mqfarooqi1/DataPilot-MCP">Try the synthetic dataset on Glama</a>
     or run DataPilot locally for your own database.
@@ -270,7 +288,7 @@ WHERE expression, sorting and a row limit. Read-only.</code></pre>
   <div class="grid">
     <div class="card">
       <h3><a href="https://github.com/mqfarooqi1/DataPilot-MCP#readme">README</a></h3>
-      <p>Install, configure, and connect it to Claude Code or Cursor.</p>
+      <p>Install, configure, and connect it to Codex, Claude, or Cursor.</p>
     </div>
     <div class="card">
       <h3><a href="https://github.com/mqfarooqi1/DataPilot-MCP/blob/main/docs/security.md">Security model</a></h3>

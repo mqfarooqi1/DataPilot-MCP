@@ -12,10 +12,10 @@
 
 **[Website](https://mqfarooqi1.github.io/DataPilot-MCP/)** | **[Glama demo](https://glama.ai/mcp/servers/mqfarooqi1/DataPilot-MCP)** | **[PyPI](https://pypi.org/project/datapilot-mcp/)** | **[MCP Registry](https://registry.modelcontextprotocol.io/?search=datapilot)**
 
-DataPilot is an [MCP](https://modelcontextprotocol.io) server that lets Claude,
-Cursor or any MCP client explore SQLite and PostgreSQL databases. It discovers
-your schema, generates tools shaped around your actual tables, profiles your
-data, and runs SQL that it has parsed and checked first.
+DataPilot is an [MCP](https://modelcontextprotocol.io) server that lets Codex,
+Claude, Cursor, and other MCP clients explore SQLite and PostgreSQL databases.
+It discovers your schema, generates tools shaped around your actual tables,
+profiles your data, and parses SQL before running it.
 
 DataPilot uses connection safeguards and SQL validation to reduce the risk of
 writes. On PostgreSQL, use a dedicated role without write privileges alongside
@@ -119,6 +119,48 @@ so and the CLI exits non-zero.
 ---
 
 ## Connect an MCP client
+
+### Codex
+
+From a checkout of this repository, create a synthetic SQLite database.
+Choose a new demo path because the generator replaces the file at that path.
+
+```bash
+python examples/sample_database.py data/codex-demo.sqlite3
+```
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, replace
+the path below with the absolute path to that database and register DataPilot in
+your Codex user settings.
+
+```bash
+codex mcp add datapilot -- uvx "datapilot-mcp@0.2.0" serve --database "/absolute/path/to/DataPilot-MCP/data/codex-demo.sqlite3"
+codex mcp get datapilot
+```
+
+To use DataPilot only in a trusted project, put this in that project's
+`.codex/config.toml` in place of the CLI registration. The same block can be
+used in Codex user settings.
+
+```toml
+[mcp_servers.datapilot]
+command = "uvx"
+args = ["datapilot-mcp@0.2.0", "serve", "--database", "/absolute/path/to/DataPilot-MCP/data/codex-demo.sqlite3"]
+startup_timeout_sec = 60
+enabled_tools = ["get_database_overview", "list_tables", "describe_table", "describe_relationships", "get_table_sample", "execute_readonly_query", "profile_table"]
+```
+
+This example exposes the read-only tools for exploring the demo database.
+Database rows returned by those tools can become part of the Codex conversation.
+
+On Windows, use forward slashes in the path, such as
+`C:/Users/you/projects/DataPilot-MCP/data/codex-demo.sqlite3`. If Codex cannot
+find `uvx`, use its absolute executable path as `command`.
+
+Start a new Codex session and ask it to use DataPilot to count orders by
+department. Ask for the SQL and the declared join keys. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp)
+
+### Claude Code, Claude Desktop, and Cursor
 
 ```bash
 claude mcp add datapilot -- uvx datapilot-mcp serve --database /absolute/path/to/your.db
